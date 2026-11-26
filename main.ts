@@ -8,13 +8,26 @@
 
 // SELECTED (strongest per criteria): #5 — specific office detail ("quick sync"), misdirection (corporate translation), fresh angle, tight punchline, readable once.
 // REVISED: tightened wording, sharper misdirection, 154 chars.
-const joke = "'Quick sync' is corporate for 'I could have emailed this but I need to hear my own voice.'";
+const ENTRY_TEXT = "'Quick sync' is corporate for 'I could have emailed this but I need to hear my own voice.'";
 
-import { writeFileSync, mkdirSync } from "fs";
+import { writeFileSync, mkdirSync, readFileSync } from "fs";
 import { dirname } from "path";
+
+function writeEntry(outputPath: string, content: string): void {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, content, "utf8");
+}
+
+function verifyEntry(outputPath: string, expected: string): void {
+  const written = readFileSync(outputPath, "utf8");
+  if (written !== expected) {
+    throw new Error("Self-check failed: written content does not match ENTRY_TEXT");
+  }
+  console.error(`Self-check OK: ${written.length} chars`);
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "output";
 const outPath = `${outDir}/entry.txt`;
 
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, joke, "utf8");
+writeEntry(outPath, ENTRY_TEXT);
+verifyEntry(outPath, ENTRY_TEXT);
